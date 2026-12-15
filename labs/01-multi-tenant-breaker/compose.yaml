@@ -1,0 +1,30 @@
+# Laboratorio INTENCIONALMENTE VULNERABLE: el puerto solo se publica en 127.0.0.1.
+# Cambia de modo con:  LAB_MODE=fixed docker compose up -d --force-recreate
+x-lab: &lab
+  build: .
+  image: appsec-lab/multi-tenant-breaker
+  environment:
+    LAB_MODE: ${LAB_MODE:-vulnerable}
+  volumes:
+    - labdb:/app/storage/lab
+
+services:
+  init:
+    <<: *lab
+    command: ["init"]
+  app:
+    <<: *lab
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  worker:
+    <<: *lab
+    command: ["php", "artisan", "queue:work", "--sleep=1", "--tries=1"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  labdb:

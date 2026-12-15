@@ -1,0 +1,30 @@
+name: labs
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lab-01:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/01-multi-tenant-breaker
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t appsec-lab/multi-tenant-breaker .
+      - name: Tests de regresión (modo vulnerable y fixed)
+        run: docker run --rm --entrypoint php appsec-lab/multi-tenant-breaker artisan test --do-not-cache-result
+      - name: Exploit end-to-end en ambos modos
+        run: |
+          docker compose up -d --wait app worker
+          python3 exploits/exploit.py | tee vuln.txt
+          grep -q "4/4" vuln.txt
+          LAB_MODE=fixed docker compose up -d --force-recreate --wait app worker
+          python3 exploits/exploit.py | tee fixed.txt
+          grep -q "0/4" fixed.txt
+          docker compose down -v
