@@ -12,6 +12,17 @@ Cada laboratorio reproduce **una clase de vulnerabilidad que encontré en sistem
 
 > ⚠️ Lee [AVISO.md](AVISO.md) antes de usar cualquier cosa de este repo.
 
+## Cómo está hecho: Claude Code y verificación humana
+
+Este repo se construye con **Claude Code** como equipo de agentes. Yo defino el alcance, las reglas y los criterios de aceptación; los agentes implementan, y **nada se publica sin verificación**:
+
+- **`CLAUDE.md` con reglas de confidencialidad:** el agente no puede usar nombres, código ni datos de clientes; solo reproduce *clases* de fallas con datos ficticios.
+- **Test en ambos modos:** cada vulnerabilidad tiene un test que demuestra que el exploit funciona (`vulnerable`) y otro que demuestra que la corrección lo bloquea (`fixed`). El CI corre los dos más el exploit de punta a punta.
+- **Revisión manual de lo que la IA propone:** por ejemplo, los CVSS iniciales del lab 01 (9.6) estaban mal; al recalcularlos dan 8.5 y así quedaron en el reporte.
+- **Transparencia:** los commits hechos con ayuda del agente llevan `Co-Authored-By: Claude`.
+
+El mismo enfoque, con servidores MCP, subagentes y skills propios, está en [Pulso MX](https://github.com/mexzziv/pulso-mx).
+
 ## Laboratorios
 
 | # | Laboratorio | Tema | Estado |
